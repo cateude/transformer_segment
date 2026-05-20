@@ -8,8 +8,9 @@ class DecoderBlock(nn.Module):
         self.norm1 = nn.LayerNorm(embed_dim)
         self.norm2 = nn.LayerNorm(embed_dim)
         self.norm3 = nn.LayerNorm(embed_dim)
-        self.attn = nn.MultiheadAttention(embed_dim, num_heads)
-        self.cross_attn = nn.MultiheadAttention(embed_dim, num_heads)
+        self.norm_patch = nn.LayerNorm(embed_dim)
+        self.attn = nn.MultiheadAttention(embed_dim, num_heads, batch_first=True)
+        self.cross_attn = nn.MultiheadAttention(embed_dim, num_heads, batch_first=True)
         self.mlp = nn.Sequential(
             nn.Linear(embed_dim, embed_dim * 4),
             nn.GELU(),
@@ -17,25 +18,25 @@ class DecoderBlock(nn.Module):
         )
 
     def forward(self, cls_tokens, patch_tokens):
-        q = self.norm1(cls_tokens).transpose(0, 1)
+        q = self.norm1(cls_tokens)
         x, _ = self.attn(q, q, q)
-        cls_tokens = cls_tokens + x.transpose(0, 1)
+        cls_tokens = cls_tokens + x
 
-        q = self.norm2(cls_tokens).transpose(0, 1)
-        kv = patch_tokens.transpose(0, 1)
+        q = self.norm2(cls_tokens)
+        kv = self.norm_patch(patch_tokens)
         x, _ = self.cross_attn(q, kv, kv)
-        cls_tokens = cls_tokens + x.transpose(0, 1)
+        cls_tokens = cls_tokens + x
 
         x = self.mlp(self.norm3(cls_tokens))
         cls_tokens = cls_tokens + x
         return cls_tokens
 
 class MaskTransformer(nn.Module):
-    def __init__(self, embed_dim, num_heads, num_classes):
+    def __init__(self, embed_dim, num_heads, num_classes, depth = 4):
         super().__init__()
         self.embeddings = nn.Parameter(torch.randn(1, num_classes, embed_dim))
         self.decoderblock = nn.ModuleList(
-            [DecoderBlock(embed_dim, num_heads) for _ in range(4)]
+            [DecoderBlock(embed_dim, num_heads) for _ in range(depth)]
         )
         self.norm = nn.LayerNorm(embed_dim)
     def forward(self, patch_tokens):

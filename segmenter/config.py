@@ -35,7 +35,7 @@ class EncoderConfig:
 class DecoderConfig:
     name: str = "mask_transformer"
     decoder_dim: int = 768
-    decoder_depth: int = 2
+    decoder_depth: int = 4
     decoder_heads: int = 12
     decoder_mlp_ratio: float = 4.0
     dropout: float = 0.0
