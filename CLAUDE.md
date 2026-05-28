@@ -21,7 +21,7 @@ Image (512x512)
 | `segmenter/decoder.py` | ✅ 完成 | Mask Transformer decoder |
 | `segmenter/model.py` | ✅ 完成 | 组装 encoder + decoder |
 | `segmenter/dataset.py` | 🔲 TODO | 图像/mask 数据加载 |
-| `segmenter/transforms.py` | 🔲 TODO | resize/normalize/flip/crop |
+| `segmenter/transforms.py` | ✅ 完成 | Resize/ToTensor/Normalize/RandomHorizontalFlip/RandomCrop + get_transforms |
 | `segmenter/metrics.py` | 🔲 TODO | mIoU、Dice、pixel accuracy |
 | `segmenter/train_step.py` | 🔲 TODO | 单步 forward/backward |
 | `train.py` | 🔲 TODO | 完整训练循环 |
@@ -66,7 +66,7 @@ data/
 - **argmax**：取最大得分的类别索引，推理时用
 
 ## 下一步
-先写 `transforms.py`，再写 `dataset.py`（dataset 依赖 transforms）。
+写 `dataset.py`：继承 `torch.utils.data.Dataset`，实现 `__init__`、`__len__`、`__getitem__`，调用 `get_transforms(split)`。
 数据暂时没有，先把代码结构写好，之后放几张图进去测试。
 
 ## 协作模式

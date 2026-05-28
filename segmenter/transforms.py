@@ -1,7 +1,78 @@
-"""Transforms scaffold.
+import torch
+import torchvision.transforms.functional as F
+from torchvision.transforms import Compose
+from torchvision.transforms import InterpolationMode
+import random
 
-TODO:
-- resize
-- normalize
-- random flip / crop / augmentation
-"""
+
+class Resize:
+    def __init__(self, size):
+        self.size = size
+
+    def __call__(self, sample):
+        image = sample["image"]
+        mask = sample["mask"]
+        image = F.resize(image, self.size, InterpolationMode.BILINEAR)
+        mask = F.resize(mask, self.size, InterpolationMode.NEAREST)
+        return {"image": image, "mask": mask}
+
+class ToTensor:
+    def __call__(self, sample):
+        image = sample["image"]
+        mask = sample["mask"]
+        image = F.to_tensor(image)
+        mask = torch.as_tensor(mask, dtype=torch.long)
+        return {"image": image, "mask": mask}
+    
+class Normalize:
+    def __init__(self, mean, std):
+        self.mean = mean
+        self.std = std
+
+    def __call__(self, sample):
+        image = sample["image"]
+        mask = sample["mask"]
+        image = F.normalize(image, mean=self.mean, std=self.std)
+        return {"image": image, "mask": mask}
+    
+class RandomHorizontalFlip:
+    def __init__(self, p = 0.5):
+        self.p = p
+
+    def __call__(self, sample):
+        image = sample["image"]
+        mask = sample["mask"]
+        if random.random() < self.p:
+            image = F.hflip(image)
+            mask = F.hflip(mask)
+        return {"image": image, "mask": mask}
+    
+class RandomCrop:
+    def __init__(self, size):
+        self.size = size
+
+    def __call__(self, sample):
+        image = sample["image"]
+        mask = sample["mask"]
+        top = random.randint(0, image.size[1] - self.size)
+        left = random.randint(0, image.size[0] - self.size)
+
+        image = F.crop(image, top, left, self.size, self.size)
+        mask = F.crop(mask, top, left, self.size, self.size)
+        return {"image": image, "mask": mask}
+
+def get_transforms(split):
+    if split == "train":
+        return Compose([
+            Resize((560, 560)),
+            RandomHorizontalFlip(p = 0.5),
+            RandomCrop(size = 480),
+            ToTensor(),
+            Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        ])
+    else:
+        return Compose([
+            Resize((512, 512)),
+            ToTensor(),
+            Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        ])

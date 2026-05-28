@@ -5,6 +5,7 @@ Summary: Project scaffold for a Transformer-based Segmenter model.
 Requires-Python: >=3.12
 Description-Content-Type: text/markdown
 Requires-Dist: torch>=2.12.0
+Requires-Dist: torchvision>=0.27.0
 
 # Transformer Segmenter
 
