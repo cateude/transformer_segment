@@ -20,9 +20,9 @@ Image (512x512)
 | `segmenter/vit.py` | ✅ 完成 | ViT-Base encoder（patch embed + transformer blocks） |
 | `segmenter/decoder.py` | ✅ 完成 | Mask Transformer decoder |
 | `segmenter/model.py` | ✅ 完成 | 组装 encoder + decoder |
-| `segmenter/dataset.py` | 🔲 TODO | 图像/mask 数据加载 |
+| `segmenter/dataset.py` | ✅ 完成 | 图像/mask 数据加载，接收 root+split，返回 (image_tensor, mask_tensor) |
 | `segmenter/transforms.py` | ✅ 完成 | Resize/ToTensor/Normalize/RandomHorizontalFlip/RandomCrop + get_transforms |
-| `segmenter/metrics.py` | 🔲 TODO | mIoU、Dice、pixel accuracy |
+| `segmenter/metrics.py` | ✅ 完成 | mIoU、Dice、pixel accuracy（均忽略 ignore_index=255，跳过空类别） |
 | `segmenter/train_step.py` | 🔲 TODO | 单步 forward/backward |
 | `train.py` | 🔲 TODO | 完整训练循环 |
 | `predict.py` | 🔲 TODO | 推理脚本 |
@@ -55,19 +55,13 @@ data/
 ## 已确认的 bug
 - `vit.py:22` `Block` 里 `nn.MultiheadAttention` 缺少 `batch_first=True`，需要修复
 
-## 今天讨论的关键概念（2026-05-27）
-- **embed_dim**：每个 patch 的向量维度（768），不是 patch 数量
-- **num_patches**：patch 总数（1024），和 embed_dim 是两个独立概念
-- **LayerNorm**：对单个 token 的 768 个数字归一化，防止数值爆炸，加在 attention/MLP 之前
-- **MultiheadAttention**：把 768 维拆成 12 个 64 维 head，每个 head 独立学一种关系
-- **self-attention vs cross-attention**：自己查自己传 `(q,q,q)`，A 查 B 传 `(q,kv,kv)`
-- **残差连接**：`x = x + attn(x)`，防止梯度消失，让网络至少不比原来差
-- **logits**：未经 softmax 的原始得分，CrossEntropy loss 内部已包含 softmax
-- **argmax**：取最大得分的类别索引，推理时用
+## 今天讨论的关键概念（2026-05-29）
+- **glob**：按模式匹配文件路径，`*.jpg` 匹配所有 jpg 文件，类似简化版正则
+- **split 参数**：字符串 `"train"` 或 `"val"`，用于选择数据子目录和对应 transform，数据划分在准备阶段已完成
+- **transforms 设计**：每个 transform 接收 `{"image": ..., "mask": ...}` 字典，图像和 mask 同步处理，Normalize 只作用于 image
 
 ## 下一步
-写 `dataset.py`：继承 `torch.utils.data.Dataset`，实现 `__init__`、`__len__`、`__getitem__`，调用 `get_transforms(split)`。
-数据暂时没有，先把代码结构写好，之后放几张图进去测试。
+写 `segmenter/train_step.py`：实现单步 forward/backward。
 
 ## 协作模式
 - 代码由用户自己编写，Claude 负责解答疑惑
