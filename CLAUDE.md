@@ -24,7 +24,7 @@ Image (512x512)
 | `segmenter/transforms.py` | ✅ 完成 | Resize/ToTensor/Normalize/RandomHorizontalFlip/RandomCrop + get_transforms |
 | `segmenter/metrics.py` | ✅ 完成 | mIoU、Dice、pixel accuracy（均忽略 ignore_index=255，跳过空类别） |
 | `segmenter/train_step.py` | ✅ 完成 | 单步 forward/backward（AMP，返回 loss.item()） |
-| `train.py` | 🚧 进行中 | 仅有 imports，主循环待实现；有 import bug（见下方已确认 bug） |
+| `train.py` | ✅ 完成 | 完整训练循环：DataLoader、优化器、scheduler、epoch 循环、checkpoint 保存 |
 | `predict.py` | 🔲 TODO | 推理脚本 |
 
 ## 训练配置（config.py）
@@ -54,7 +54,7 @@ data/
 
 ## 已确认的 bug
 - ~~`vit.py:22` `Block` 里 `nn.MultiheadAttention` 缺少 `batch_first=True`~~  ✅ 已修复
-- `train.py:4` `from segmenter.config import config` 应改为 `from segmenter.config import build_base_config`（`config` 名称不存在）
+- ~~`train.py:4` `from segmenter.config import config` 应改为 `from segmenter.config import build_base_config`~~  ✅ 已修复
 
 ## 关键概念备忘
 - **glob**：按模式匹配文件路径，`*.jpg` 匹配所有 jpg 文件，类似简化版正则
@@ -64,7 +64,7 @@ data/
 - **train_step 签名**：`train_step(model, images, masks, optimizer, scaler, criterion) -> float`
 
 ## 下一步
-实现 `train.py` 完整训练循环：初始化 → DataLoader → 模型/优化器/调度器 → epoch 循环（train + val）→ 保存 checkpoint。
+实现 `predict.py` 推理脚本：加载 checkpoint → 单张图像推理 → 可视化预测结果。
 
 ## 协作模式
 - 代码由用户自己编写，Claude 负责解答疑惑
