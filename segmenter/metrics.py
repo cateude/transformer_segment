@@ -1,7 +1,4 @@
 import torch
-from segmenter.config import build_base_config
-
-config = build_base_config()
 
 def pixel_accuracy(predictions, targets, ignore_index = 255):
     current = (predictions == targets).float()
@@ -9,9 +6,9 @@ def pixel_accuracy(predictions, targets, ignore_index = 255):
     current = current * mask
     return current.sum() / mask.sum()
 
-def miou_score(predictions, targets, ignore_index = 255):
+def miou_score(predictions, targets, num_classes, ignore_index = 255):
     ious = []
-    for c in range(config.data.num_classes):
+    for c in range(num_classes):
         pred_c = predictions == c
         true_c = targets == c
         intersection = (pred_c * true_c).sum()
@@ -22,9 +19,9 @@ def miou_score(predictions, targets, ignore_index = 255):
         ious.append(iou)
     return sum(ious) / len(ious)
 
-def dice_score(predictions, targets, ignore_index = 255):
+def dice_score(predictions, targets, num_classes, ignore_index = 255):
     dices = []
-    for c in range(config.data.num_classes):
+    for c in range(num_classes):
         pred_c = predictions == c
         true_c = targets == c
         intersection = (pred_c * true_c).sum()

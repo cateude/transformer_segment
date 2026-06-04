@@ -1,0 +1,49 @@
+# 数据集目录
+data/
+voc_download/
+
+# 原始数据压缩包
+*.tar
+*.tar.gz
+*.zip
+
+# 模型检查点
+checkpoints/
+
+# 推理输出
+output/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# 打包元数据
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# 日志
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db

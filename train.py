@@ -21,6 +21,7 @@ train_loader = DataLoader(train_dataset, batch_size = config.train.batch_size, s
 val_loader = DataLoader(val_dataset, batch_size = config.train.batch_size, shuffle = False, num_workers = config.train.num_workers)
 
 model = Segmenter(num_classes = config.data.num_classes).to(device)
+num_classes = config.data.num_classes
 
 optimizer = torch.optim.AdamW(
     model.parameters(),
@@ -52,7 +53,7 @@ for epoch in range(config.train.epochs):
             images, masks = images.to(device), masks.to(device)
             logits = model(images)
             preds = logits.argmax(dim = 1)
-            val_ious.append(miou_score(preds, masks))
+            val_ious.append(miou_score(preds, masks, num_classes))
 
     mean_iou = sum(val_ious) / len(val_ious)
 

@@ -13,7 +13,7 @@ class Resize:
         image = sample["image"]
         mask = sample["mask"]
         image = F.resize(image, self.size, InterpolationMode.BILINEAR)
-        mask = F.resize(mask, self.size, InterpolationMode.NEAREST)
+        mask = F.resize(mask, self.size, InterpolationMode.NEAREST) if mask is not None else None
         return {"image": image, "mask": mask}
 
 class ToTensor:
@@ -21,7 +21,7 @@ class ToTensor:
         image = sample["image"]
         mask = sample["mask"]
         image = F.to_tensor(image)
-        mask = torch.as_tensor(mask, dtype=torch.long)
+        mask = torch.as_tensor(mask, dtype=torch.long) if mask is not None else None
         return {"image": image, "mask": mask}
     
 class Normalize:
@@ -44,7 +44,8 @@ class RandomHorizontalFlip:
         mask = sample["mask"]
         if random.random() < self.p:
             image = F.hflip(image)
-            mask = F.hflip(mask)
+            if mask is not None:
+                mask = F.hflip(mask)
         return {"image": image, "mask": mask}
     
 class RandomCrop:
@@ -58,7 +59,7 @@ class RandomCrop:
         left = random.randint(0, image.size[0] - self.size)
 
         image = F.crop(image, top, left, self.size, self.size)
-        mask = F.crop(mask, top, left, self.size, self.size)
+        mask = F.crop(mask, top, left, self.size, self.size) if mask is not None else None
         return {"image": image, "mask": mask}
 
 def get_transforms(split):
