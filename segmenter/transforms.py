@@ -3,6 +3,7 @@ import torchvision.transforms.functional as F
 from torchvision.transforms import Compose
 from torchvision.transforms import InterpolationMode
 import random
+import numpy as np
 
 
 class Resize:
@@ -21,7 +22,7 @@ class ToTensor:
         image = sample["image"]
         mask = sample["mask"]
         image = F.to_tensor(image)
-        mask = torch.as_tensor(mask, dtype=torch.long) if mask is not None else None
+        mask = torch.as_tensor(np.array(mask), dtype=torch.long) if mask is not None else None
         return {"image": image, "mask": mask}
     
 class Normalize:
@@ -65,15 +66,15 @@ class RandomCrop:
 def get_transforms(split):
     if split == "train":
         return Compose([
-            Resize((560, 560)),
+            Resize((420, 420)),
             RandomHorizontalFlip(p = 0.5),
-            RandomCrop(size = 480),
+            RandomCrop(size = 384),
             ToTensor(),
             Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])
     else:
         return Compose([
-            Resize((512, 512)),
+            Resize((384, 384)),
             ToTensor(),
             Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])

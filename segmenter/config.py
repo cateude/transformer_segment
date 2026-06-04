@@ -11,7 +11,7 @@ class DataConfig:
     train_mask_dir: str = "masks/train"
     val_image_dir: str = "images/val"
     val_mask_dir: str = "masks/val"
-    image_size: int = 512
+    image_size: int = 384
     in_channels: int = 3
     num_classes: int = 21
     ignore_index: int = 255
@@ -59,8 +59,8 @@ class SchedulerConfig:
 @dataclass(slots=True)
 class TrainConfig:
     batch_size: int = 8
-    epochs: int = 100
-    num_workers: int = 4
+    epochs: int = 50
+    num_workers: int = 0
     device: str = "cuda"
     amp: bool = True
     seed: int = 42

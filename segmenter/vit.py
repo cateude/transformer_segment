@@ -32,9 +32,9 @@ class Block(nn.Module):
         return x
 
 class VIT(nn.Module):
-    def __init__(self):
+    def __init__(self, num_patches: int = 576):
         super().__init__()
-        self.patchEmbed = PatchEmbed(embed_dim = 768, patch_size = 16, num_patches = 1024)
+        self.patchEmbed = PatchEmbed(embed_dim = 768, patch_size = 16, num_patches = num_patches)
         self.blocks = nn.ModuleList([Block(embed_dim = 768, num_heads = 12) for _ in range(12)])
         self.norm = nn.LayerNorm(768)
 
