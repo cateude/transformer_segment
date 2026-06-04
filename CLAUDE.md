@@ -25,7 +25,8 @@ Image (512x512)
 | `segmenter/metrics.py` | ✅ 完成 | mIoU、Dice、pixel accuracy（均忽略 ignore_index=255，跳过空类别） |
 | `segmenter/train_step.py` | ✅ 完成 | 单步 forward/backward（AMP，返回 loss.item()） |
 | `train.py` | ✅ 完成 | 完整训练循环：DataLoader、优化器、scheduler、epoch 循环、checkpoint 保存 |
-| `predict.py` | 🔲 TODO | 推理脚本 |
+| `predict.py` | ✅ 完成 | 加载 checkpoint → 单张图像推理 → 保存预测可视化到 `output/prediction.png` |
+| `prepare_data.py` | ✅ 完成 | 下载并解压 VOC2012，整理为 `data/images` + `data/masks` 目录结构 |
 
 ## 训练配置（config.py）
 - 优化器：AdamW，lr=1e-4，weight_decay=0.01
@@ -64,7 +65,10 @@ data/
 - **train_step 签名**：`train_step(model, images, masks, optimizer, scaler, criterion) -> float`
 
 ## 下一步
-实现 `predict.py` 推理脚本：加载 checkpoint → 单张图像推理 → 可视化预测结果。
+所有模块已实现完成，项目可以开始训练。运行顺序：
+1. `python prepare_data.py` — 准备数据集（已完成）
+2. `python train.py` — 开始训练
+3. `python predict.py` — 推理单张图像
 
 ## 协作模式
 - 代码由用户自己编写，Claude 负责解答疑惑
