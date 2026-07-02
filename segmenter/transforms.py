@@ -66,15 +66,15 @@ class RandomCrop:
 def get_transforms(split):
     if split == "train":
         return Compose([
-            Resize((420, 420)),
+            Resize((560, 560)),               # 略大于 crop 尺寸，给 RandomCrop 留空间
             RandomHorizontalFlip(p = 0.5),
-            RandomCrop(size = 384),
+            RandomCrop(size = 512),
             ToTensor(),
             Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])
     else:
         return Compose([
-            Resize((384, 384)),
+            Resize((512, 512)),
             ToTensor(),
             Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])

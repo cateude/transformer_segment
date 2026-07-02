@@ -11,7 +11,7 @@ class DataConfig:
     train_mask_dir: str = "masks/train"
     val_image_dir: str = "images/val"
     val_mask_dir: str = "masks/val"
-    image_size: int = 384
+    image_size: int = 512
     in_channels: int = 3
     num_classes: int = 21
     ignore_index: int = 255
@@ -19,11 +19,11 @@ class DataConfig:
 
 @dataclass(slots=True)
 class EncoderConfig:
-    name: str = "vit_base"
+    name: str = "vit_small"
     patch_size: int = 16
-    embed_dim: int = 768
-    depth: int = 12
-    num_heads: int = 12
+    embed_dim: int = 384
+    depth: int = 8
+    num_heads: int = 6
     mlp_ratio: float = 4.0
     dropout: float = 0.0
     attention_dropout: float = 0.0
@@ -34,9 +34,9 @@ class EncoderConfig:
 @dataclass(slots=True)
 class DecoderConfig:
     name: str = "mask_transformer"
-    decoder_dim: int = 768
-    decoder_depth: int = 4
-    decoder_heads: int = 12
+    decoder_dim: int = 384
+    decoder_depth: int = 2
+    decoder_heads: int = 6
     decoder_mlp_ratio: float = 4.0
     dropout: float = 0.0
 
@@ -44,7 +44,8 @@ class DecoderConfig:
 @dataclass(slots=True)
 class OptimizerConfig:
     name: str = "adamw"
-    lr: float = 1e-4
+    lr: float = 1e-4          # decoder（随机初始化）的学习率
+    encoder_lr: float = 1e-5  # 预训练 encoder：小 lr 微调，避免把 ImageNet 特征冲掉
     weight_decay: float = 0.01
     betas: tuple[float, float] = (0.9, 0.999)
 
@@ -58,8 +59,8 @@ class SchedulerConfig:
 
 @dataclass(slots=True)
 class TrainConfig:
-    batch_size: int = 8
-    epochs: int = 50
+    batch_size: int = 4
+    epochs: int = 170
     num_workers: int = 0
     device: str = "cuda"
     amp: bool = True

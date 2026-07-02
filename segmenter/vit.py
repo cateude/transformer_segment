@@ -1,46 +1,38 @@
-import torch
+import os
+# 国内走 HF 镜像，必须在 import timm（huggingface_hub）之前设置
+os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
+
 import torch.nn as nn
+import timm
 
-class PatchEmbed(nn.Module):
-    def __init__(self, embed_dim: int, patch_size: int, num_patches: int):
-        super().__init__()
-        self.proj = nn.Conv2d(in_channels = 3, out_channels = embed_dim, kernel_size = patch_size, stride = patch_size)
-        self.pos_embed = nn.Parameter(torch.zeros(1, num_patches, embed_dim))
-
-    def forward(self, x):
-        x = self.proj(x)
-        x = x.flatten(2)
-        x = x.transpose(1, 2)
-        x = x + self.pos_embed
-        return x
-
-class Block(nn.Module):
-    def __init__(self, embed_dim: int, num_heads: int):
-        super().__init__()
-        self.norm1 = nn.LayerNorm(embed_dim)
-        self.attn = nn.MultiheadAttention(embed_dim, num_heads, batch_first = True)
-        self.norm2 = nn.LayerNorm(embed_dim)
-        self.mlp = nn.Sequential(
-            nn.Linear(embed_dim, embed_dim * 4),
-            nn.GELU(),
-            nn.Linear(embed_dim * 4, embed_dim),
-        )
-
-    def forward(self, x):
-        x = x + self.attn(self.norm1(x), self.norm1(x), self.norm1(x))[0]
-        x = x + self.mlp(self.norm2(x))
-        return x
+# embed_dim -> timm 预训练模型名（patch16 / 384 输入）
+_TIMM_NAME = {
+    384: "vit_small_patch16_384",
+    768: "vit_base_patch16_384",
+}
 
 class VIT(nn.Module):
-    def __init__(self, num_patches: int = 576):
+    """用 timm 的 ImageNet 预训练 ViT 当 encoder。
+
+    forward_features 输出含前缀 token（cls 等），这里切掉，只返回 patch token，
+    形状 (B, num_patches, embed_dim)，直接喂给 MaskTransformer decoder。
+    """
+    def __init__(self, num_patches: int = 576, embed_dim: int = 384, depth: int = 8,
+                 num_heads: int = 6, patch_size: int = 16, pretrained: bool = True):
         super().__init__()
-        self.patchEmbed = PatchEmbed(embed_dim = 768, patch_size = 16, num_patches = num_patches)
-        self.blocks = nn.ModuleList([Block(embed_dim = 768, num_heads = 12) for _ in range(12)])
-        self.norm = nn.LayerNorm(768)
+        if embed_dim not in _TIMM_NAME:
+            raise ValueError(f"没有对应 embed_dim={embed_dim} 的 timm 模型，支持 {list(_TIMM_NAME)}")
+        image_size = int(num_patches ** 0.5) * patch_size
+
+        self.backbone = timm.create_model(
+            _TIMM_NAME[embed_dim],
+            pretrained=pretrained,
+            num_classes=0,        # 去掉分类头
+            img_size=image_size,  # 与 config 的 image_size 对齐（必要时插值 pos_embed）
+        )
+        # 切掉 cls / register 等前缀 token 的数量
+        self.num_prefix_tokens = self.backbone.num_prefix_tokens
 
     def forward(self, x):
-        x = self.patchEmbed(x)
-        for block in self.blocks:
-            x = block(x)
-        x = self.norm(x)
-        return x
+        tokens = self.backbone.forward_features(x)   # (B, num_prefix + num_patches, embed_dim)
+        return tokens[:, self.num_prefix_tokens:, :]  # 只保留 patch token
