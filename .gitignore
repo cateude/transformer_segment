@@ -1,49 +1,70 @@
-# 数据集目录
+# ---------- 数据集 / 原始数据 ----------
 data/
 voc_download/
-
-# 原始数据压缩包
+voc2012.tar
 *.tar
 *.tar.gz
-*.zip
+*.tgz
 
-# 模型检查点
+# ---------- 模型权重 / 检查点（体积大，别进 git）----------
 checkpoints/
-
-# 推理输出
 output/
+outputs/
+runs/
+lightning_logs/
+mlruns/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+*.h5
 
-# Python 缓存
+# ---------- 密钥 / 环境变量（绝对不能提交）----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+credentials*
+
+# ---------- Python 缓存 ----------
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 
-# 虚拟环境
+# ---------- 虚拟环境 ----------
 .venv/
 venv/
 env/
 ENV/
 
-# 打包元数据
+# ---------- 打包 / 构建产物 ----------
 *.egg-info/
 dist/
 build/
 
-# IDE
+# ---------- 工具缓存 ----------
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.cache/
+
+# ---------- IDE（含本机绝对路径，不上传）----------
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Jupyter
+# ---------- Jupyter ----------
 .ipynb_checkpoints/
-*.ipynb
 
-# 日志
+# ---------- 日志 / 系统文件 ----------
 *.log
-
-# 系统文件
 .DS_Store
 Thumbs.db
