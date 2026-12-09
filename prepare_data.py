@@ -11,8 +11,9 @@ from pathlib import Path
 print("正在下载 Pascal VOC 2012 数据集...")
 print("文件大小约 2GB，请耐心等待\n")
 
-# 多个下载源
+# 多个下载源（按速度排：thor 支持 Range、实测 ~1MB/s）
 urls = [
+    "https://thor.robots.ox.ac.uk/pascal/VOC/voc2012/VOCtrainval_11-May-2012.tar",
     "http://host.robots.ox.ac.uk/pascal/VOC/voc2012/VOCtrainval_11-May-2012.tar",
     "https://pjreddie.com/media/files/VOCtrainval_11-May-2012.tar",
 ]
@@ -63,7 +64,7 @@ else:
 print("\n正在解压文件...")
 voc_root.mkdir(exist_ok=True)
 with tarfile.open(tar_path, 'r') as tar:
-    tar.extractall(voc_root)
+    tar.extractall(voc_root, filter="data")  # py3.12+ 需显式指定 filter，否则报 DeprecationWarning
 print("解压完成！")
 
 # VOC 数据集路径
@@ -78,6 +79,10 @@ data_root = Path("data")
 # 读取划分文件并复制
 for split in ["train", "val"]:
     print(f"\n整理 {split} 数据...")
+
+    # 目标目录必须先建出来，否则 shutil.copy2 直接 FileNotFoundError
+    (data_root / "images" / split).mkdir(parents=True, exist_ok=True)
+    (data_root / "masks" / split).mkdir(parents=True, exist_ok=True)
 
     # 读取文件列表
     split_file = splits_dir / f"{split}.txt"
