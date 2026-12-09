@@ -1,11 +1,15 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from segmenter.model import Segmenter
-from segmenter.config import build_base_config
-from segmenter.transforms import get_transforms
 from PIL import Image
-from pathlib import Path
+
+from segmenter.config import build_base_config
+from segmenter.device import resolve_device
+from segmenter.model import Segmenter
+from segmenter.transforms import get_transforms
+
 
 config = build_base_config()
 
@@ -29,6 +33,7 @@ model = Segmenter(
     encoder_heads = config.encoder.num_heads,
     decoder_depth = config.decoder.decoder_depth,
     decoder_heads = config.decoder.decoder_heads,
+    encoder_pretrained = False,  # 下面会覆盖成训练好的权重，不用再下 ImageNet 预训练
 )
 model.load_state_dict(torch.load(latest_ckpt, map_location="cpu"))
 model.eval()
@@ -36,16 +41,19 @@ model.eval()
 # pick a validation image
 val_dir = Path(config.data.root_dir) / "images" / "val"
 img_paths = sorted(val_dir.glob("*.jpg"))
+if not img_paths:
+    raise FileNotFoundError(f"{val_dir} 下没有验证集图片，先跑 `python prepare_data.py`")
 img_path = img_paths[0]
 print(f"Predicting: {img_path}")
 
 image = Image.open(img_path).convert("RGB")
-transform = get_transforms(split = "val")
+transform = get_transforms(split = "val", image_size = config.data.image_size)
 sample = {"image": image, "mask": None}
 sample = transform(sample)
 image_tensor = sample["image"].unsqueeze(0)
 
-device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+device = resolve_device(config.train.device)  # cuda > mps > cpu
+print(f"Using device: {device}")
 model = model.to(device)
 image_tensor = image_tensor.to(device)
 with torch.no_grad():

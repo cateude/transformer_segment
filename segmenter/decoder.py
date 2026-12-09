@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
+
 
 class DecoderBlock(nn.Module):
     def __init__(self, embed_dim, num_heads):
@@ -14,7 +14,7 @@ class DecoderBlock(nn.Module):
         self.mlp = nn.Sequential(
             nn.Linear(embed_dim, embed_dim * 4),
             nn.GELU(),
-            nn.Linear(embed_dim * 4, embed_dim)
+            nn.Linear(embed_dim * 4, embed_dim),
         )
 
     def forward(self, cls_tokens, patch_tokens):
@@ -31,19 +31,18 @@ class DecoderBlock(nn.Module):
         cls_tokens = cls_tokens + x
         return cls_tokens
 
+
 class MaskTransformer(nn.Module):
-    def __init__(self, embed_dim, num_heads, num_classes, depth = 4):
+    def __init__(self, embed_dim, num_heads, num_classes, depth=4):
         super().__init__()
         self.embeddings = nn.Parameter(torch.randn(1, num_classes, embed_dim))
         self.decoderblock = nn.ModuleList(
             [DecoderBlock(embed_dim, num_heads) for _ in range(depth)]
         )
         self.norm = nn.LayerNorm(embed_dim)
+
     def forward(self, patch_tokens):
         cls = self.embeddings.expand(patch_tokens.shape[0], -1, -1)
         for block in self.decoderblock:
             cls = block(cls, patch_tokens)
         return self.norm(cls)
-
-        
-

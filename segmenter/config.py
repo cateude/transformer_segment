@@ -29,6 +29,7 @@ class EncoderConfig:
     attention_dropout: float = 0.0
     drop_path: float = 0.0
     use_cls_token: bool = True
+    pretrained: bool = True  # False = 不下载 ImageNet 权重，从随机初始化开始训
 
 
 @dataclass(slots=True)
@@ -62,7 +63,8 @@ class TrainConfig:
     batch_size: int = 4
     epochs: int = 170
     num_workers: int = 0
-    device: str = "cuda"
+    # "auto" = cuda > mps > cpu；也可显式指定 "cuda:0" / "mps" / "cpu"
+    device: str = "auto"
     amp: bool = True
     seed: int = 42
     log_interval: int = 10
@@ -79,6 +81,13 @@ class SegmenterConfig:
     optimizer: OptimizerConfig = field(default_factory=OptimizerConfig)
     scheduler: SchedulerConfig = field(default_factory=SchedulerConfig)
     train: TrainConfig = field(default_factory=TrainConfig)
+
+    @property
+    def resolved_device(self):
+        """把 ``train.device`` 的字符串（含 "auto"）解析成 ``torch.device``。"""
+        from segmenter.device import resolve_device
+
+        return resolve_device(self.train.device)
 
     @property
     def image_size(self) -> int:

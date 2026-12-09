@@ -1,14 +1,16 @@
-from torch.utils.data import Dataset
-from segmenter.transforms import get_transforms
 from pathlib import Path
+
 from PIL import Image
-import torch
+from torch.utils.data import Dataset
+
+from segmenter.transforms import get_transforms
+
 
 class SegmentionDataset(Dataset):
-    def __init__(self, root, split):
+    def __init__(self, root, split, image_size: int = 512):
         super().__init__()
         self.split = split
-        self.transform = get_transforms(split)
+        self.transform = get_transforms(split, image_size=image_size)
         img_dir = Path(root) / "images" / split
         self.image_paths = sorted(img_dir.glob("*.jpg"))
         self.mask_paths = sorted((Path(root) / "masks" / split).glob("*.png"))
